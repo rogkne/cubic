@@ -9,7 +9,7 @@ use crate::qemu::{QemuSystem, SOFTWARE_ACCEL};
 use crate::util::SystemCommand;
 
 // Only reached by a QEMU that hangs.
-const PROBE_TIMEOUT: Duration = Duration::from_secs(3);
+const PROBE_TIMEOUT: Duration = Duration::from_secs(15);
 
 const QMP_QUIT: &str = "{\"execute\":\"qmp_capabilities\"}\n{\"execute\":\"quit\"}\n";
 
