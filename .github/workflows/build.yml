@@ -264,6 +264,32 @@ jobs:
             --title "$GITHUB_REF_NAME" \
             --generate-notes
 
+  publish-homebrew:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: validate-packages
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Homebrew Tap
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ github.repository_owner }}/homebrew-cubic
+          ssh-key: ${{ secrets.HOMEBREW_DEPLOY_KEY }}
+
+      - name: Update Formula
+        run: |
+          URL="https://github.com/$GITHUB_REPOSITORY/archive/refs/tags/$GITHUB_REF_NAME.tar.gz"
+          curl -fsSL "$URL" -o "$RUNNER_TEMP/source.tar.gz"
+          SHA256="$(sha256sum "$RUNNER_TEMP/source.tar.gz" | cut -d ' ' -f 1)"
+          sed -i "s|^  url .*|  url \"$URL\"|" cubic.rb
+          sed -i "s|^  sha256 .*|  sha256 \"$SHA256\"|" cubic.rb
+
+      - name: Push Formula
+        run: |
+          git config user.name "Roger Knecht"
+          git config user.email "rknecht@pm.me"
+          git commit --all --signoff --message "chore: update to $GITHUB_REF_NAME"
+          git push
+
   publish-crate:
     if: startsWith(github.ref, 'refs/tags/v')
     needs: validate-packages
